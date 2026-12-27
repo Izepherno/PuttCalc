@@ -5,206 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PuttCalc</title>
 <style>
-  :root {
-    --bg: #f4f6f2; --card: #ffffff; --ink: #1c2a22; --muted: #5d6b62;
-    --green: #2f6b45; --green-soft: #e3efe6; --line: #d6ddd7; --warn: #a3521f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #121815; --card: #1b231e; --ink: #e6ede8; --muted: #9aa89f;
-            --green: #6fbf8a; --green-soft: #22342a; --line: #2e3a33; --warn: #e39a63; }
-  }
+  :root { --bg: #000; --card: #111; --line: #2a2a2a; --ink: #f2f2f2; --muted: #9a9a9a;
+          --orange: #ff7a00; --orange-dark: #cc6200; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 560px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 1.6rem; margin: 8px 0 2px; color: var(--green); }
-  .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-          padding: 14px 16px; margin-bottom: 14px; }
-  h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
-  input { width: 100%; font-size: 1.1rem; padding: 10px; border-radius: 10px;
-          border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-  .row { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .row span { color: var(--muted); font-weight: 600; text-align: center; }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { margin: 0; font-size: 2rem; letter-spacing: -0.5px; }
+  h1 span { color: var(--orange); }
+  .sub { color: var(--muted); margin: 4px 0 24px; }
+  h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 24px 0 8px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+  .row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .row .lab { color: var(--muted); font-size: .85rem; }
   .head { font-size: .8rem; color: var(--muted); }
-  button { font-size: 1rem; padding: 11px 14px; border-radius: 10px; border: 0; cursor: pointer; }
-  .primary { background: var(--green); color: #fff; width: 100%; font-weight: 600; font-size: 1.1rem; margin-top: 4px; }
-  .ghost { background: var(--green-soft); color: var(--green); }
-  .buttons { display: flex; gap: 8px; margin: 4px 0 10px; }
-  .big { font-size: 2rem; font-weight: 700; color: var(--green); }
-  .note { font-size: .9rem; color: var(--muted); margin: 6px 0 0; }
-  .warn { color: var(--warn); }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
-  th:first-child, td:first-child { text-align: left; }
-  td.main { font-weight: 700; font-size: 1.1rem; color: var(--green); }
-  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
-  details summary { cursor: pointer; color: var(--muted); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  input { width: 100%; font-size: 1.1rem; padding: 11px; border-radius: 8px;
+          border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  input:focus { outline: none; border-color: var(--orange); }
+  button { width: 100%; font-size: 1.1rem; font-weight: 700; padding: 14px; border: 0; border-radius: 8px;
+           background: var(--orange); color: #000; cursor: pointer; margin-top: 8px; }
+  button:active { background: var(--orange-dark); }
+  button.secondary { background: transparent; color: var(--orange); border: 1px solid var(--orange); font-weight: 600; }
+  .error { color: var(--orange); min-height: 1.2em; margin: 8px 0 0; }
   #result { display: none; }
+  .model { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .model .big { font-size: 1.4rem; font-weight: 700; }
+  .model .big b { color: var(--orange); }
+  .model p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+  td { padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 1.1rem; }
+  td:last-child { text-align: right; font-weight: 700; color: var(--orange); }
+  details { margin-top: 28px; color: var(--muted); font-size: .9rem; }
+  details summary { cursor: pointer; }
 </style>
 </head>
 <body>
 <main>
-  <h1>PuttCalc</h1>
-  <p class="sub">The right backstroke on an unfamiliar green, from a few test putts.</p>
+  <h1>Putt<span>Calc</span></h1>
+  <p class="sub">The right backstroke on any green, from 6 test putts.</p>
 
-  <div class="card">
-    <h2>1 · Green speed</h2>
-    <label for="stimp">Stimpmeter reading (ft) – optional, for comparison</label>
-    <input id="stimp" type="number" inputmode="decimal" step="0.1" placeholder="e.g. 8.7">
-  </div>
+  <h2>Test putts</h2>
+  <p class="hint">3 short (about 20–25 cm backstroke) and 3 long (about 60 cm). Enter the Blast backstroke and how far the ball rolled. Redo any putt that went wrong.</p>
+  <div class="row head"><span></span><span>Backstroke (cm)</span><span>Roll (m)</span></div>
+  <div id="putts"></div>
 
-  <div class="card">
-    <h2>2 · Test putts</h2>
-    <div class="row head"><span>#</span><div>Blast backstroke (cm)</div><div>Roll distance (m)</div></div>
-    <div id="putts"></div>
-    <div class="buttons">
-      <button class="ghost" id="add">+ Add putt</button>
-      <button class="ghost" id="remove">− Remove</button>
-      <button class="ghost" id="clear">Clear</button>
+  <button id="calc">Calculate</button>
+  <button class="secondary" id="clear">Clear</button>
+  <p class="error" id="error"></p>
+
+  <div id="result">
+    <h2>This green</h2>
+    <div class="model">
+      <div class="big" id="formula"></div>
+      <p id="info"></p>
     </div>
-    <button class="primary" id="calc">Calculate</button>
-    <p class="note warn" id="error"></p>
+    <h2>Backstroke table</h2>
+    <table id="table"></table>
   </div>
 
-  <div class="card" id="result">
-    <h2>3 · Result</h2>
-    <div>Green factor g</div>
-    <div class="big" id="g"></div>
-    <p class="note" id="gnote"></p>
-    <table>
-      <thead><tr><th>Distance</th><th>Backstroke<br>(test putts)</th><th id="stimpHead">Stimp<br>method</th></tr></thead>
-      <tbody id="table"></tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <details>
-      <summary>Model settings</summary>
-      <p class="note">From my Eichenried putts (06.10.2026, 39 putts, R² = 0.94). Reference green Stimp 10.</p>
-      <div class="grid2">
-        <div><label for="k">k</label><input id="k" type="number" step="0.0001" value="0.1036"></div>
-        <div><label for="n">n</label><input id="n" type="number" step="0.0001" value="1.0664"></div>
-      </div>
-    </details>
-  </div>
+  <details>
+    <summary>How it works</summary>
+    <p>PuttCalc fits a power law d = k · xⁿ through the 6 test putts (straight line through ln x and ln d).
+       If the test putts are not spread out enough (less than 15 cm apart), n is unrealistic (outside 0.8–1.8)
+       or R² is below 0.8, it falls back to my Eichenried model (k = 0.1036, n = 1.0664) and only adjusts the green factor.</p>
+  </details>
 </main>
 
 <script>
-// ===== The model (translated from my Python program) =====
-const S_REF = 10;   // Stimp of the reference green (Eichenried 06.10.)
+// ===== The model (translated from my Python program, version 2) =====
+const K_REF = 0.1036, N_REF = 1.0664;   // Eichenried 06.10., Stimp 10
 
-// backstroke (cm) for distance d (m) on a green with Stimp S
-function backstroke(d, S, k, n) {
-  return Math.pow(d * S_REF / (k * S), 1 / n);
-}
-
-// green factor g from test putts [x (cm), d (m)]; median so one bad putt doesn't matter
-function greenFactor(testPutts, k, n) {
-  const gs = [];
-  for (const [x, d] of testPutts) {
-    gs.push(d / (k * Math.pow(x, n)));
+// straight line through ln x and ln d -> k, n, R²
+function fitFromTest(putts) {
+  const lx = putts.map(p => Math.log(p[0])), ld = putts.map(p => Math.log(p[1]));
+  const m = lx.length;
+  const mx = lx.reduce((a, b) => a + b) / m, my = ld.reduce((a, b) => a + b) / m;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < m; i++) {
+    sxy += (lx[i] - mx) * (ld[i] - my);
+    sxx += (lx[i] - mx) ** 2;
+    syy += (ld[i] - my) ** 2;
   }
-  return { g: median(gs), all: gs };
+  const n = sxy / sxx;
+  const k = Math.exp(my - n * mx);
+  const r2 = (sxy * sxy) / (sxx * syy);
+  return { k, n, r2 };
 }
 
-// backstroke (cm) for distance d (m) using the green factor g
-function backstrokeG(d, g, k, n) {
-  return Math.pow(d / (k * g), 1 / n);
+// version 1: green factor with fixed n (median)
+function greenFactor(putts) {
+  const gs = putts.map(([x, d]) => d / (K_REF * Math.pow(x, N_REF))).sort((a, b) => a - b);
+  const mid = Math.floor(gs.length / 2);
+  return gs.length % 2 ? gs[mid] : (gs[mid - 1] + gs[mid]) / 2;
 }
 
-function median(values) {
-  const s = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
+function backstroke(d, k, n) { return Math.pow(d / k, 1 / n); }
+function roll30(k, n) { return k * Math.pow(30, n); }
 
 // ===== The page =====
-const puttsBox = document.getElementById("putts");
+const box = document.getElementById("putts");
+const labels = ["short", "short", "short", "long", "long", "long"];
 
-function addRow(x = "", d = "") {
-  const i = puttsBox.children.length + 1;
-  const row = document.createElement("div");
-  row.className = "row";
-  row.innerHTML = `<span>${i}</span>
-    <input type="number" inputmode="decimal" step="0.1" placeholder="cm" value="${x}">
-    <input type="number" inputmode="decimal" step="0.01" placeholder="m" value="${d}">`;
-  puttsBox.appendChild(row);
+function build(values) {
+  box.innerHTML = "";
+  for (let i = 0; i < 6; i++) {
+    const v = values[i] || ["", ""];
+    box.insertAdjacentHTML("beforeend",
+      `<div class="row"><span class="lab">${i + 1} · ${labels[i]}</span>
+       <input type="number" inputmode="decimal" step="0.1" placeholder="cm" value="${v[0]}">
+       <input type="number" inputmode="decimal" step="0.01" placeholder="m" value="${v[1]}"></div>`);
+  }
 }
 
-function readPutts() {
-  const out = [];
-  for (const row of puttsBox.children) {
-    const [xi, di] = row.querySelectorAll("input");
-    const x = parseFloat(xi.value), d = parseFloat(di.value);
-    if (x > 0 && d > 0) out.push([x, d]);
-  }
-  return out;
+function read() {
+  return [...box.children].map(r => [...r.querySelectorAll("input")].map(i => parseFloat(i.value)));
 }
 
 function save() {
   try {
-    localStorage.setItem("puttcalc", JSON.stringify({
-      stimp: document.getElementById("stimp").value,
-      putts: [...puttsBox.children].map(r => [...r.querySelectorAll("input")].map(i => i.value))
-    }));
+    localStorage.setItem("puttcalc2",
+      JSON.stringify([...box.children].map(r => [...r.querySelectorAll("input")].map(i => i.value))));
   } catch (e) {}
-}
-
-function load() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem("puttcalc")); } catch (e) {}
-  if (saved && saved.putts && saved.putts.length) {
-    document.getElementById("stimp").value = saved.stimp || "";
-    saved.putts.forEach(p => addRow(p[0], p[1]));
-  } else {
-    for (let i = 0; i < 5; i++) addRow();
-  }
 }
 
 function calculate() {
   const err = document.getElementById("error");
   err.textContent = "";
-  const k = parseFloat(document.getElementById("k").value);
-  const n = parseFloat(document.getElementById("n").value);
-  const S = parseFloat(document.getElementById("stimp").value);
-  const putts = readPutts();
+  const putts = read();
+  if (putts.some(([x, d]) => !(x > 0 && d > 0))) {
+    err.textContent = "Please enter all 6 test putts.";
+    return;
+  }
+  save();
 
-  if (putts.length < 1) { err.textContent = "Enter at least one test putt (backstroke and roll)."; return; }
+  const { k, n, r2 } = fitFromTest(putts);
+  const xs = putts.map(p => p[0]);
+  const spread = Math.max(...xs) - Math.min(...xs);
+  const ok = spread >= 15 && n >= 0.8 && n <= 1.8 && r2 >= 0.8;
 
-  const { g, all } = greenFactor(putts, k, n);
-  document.getElementById("g").textContent = g.toFixed(3);
+  let kUse, nUse, info;
+  if (ok) {
+    kUse = k; nUse = n;
+    info = `R² = ${r2.toFixed(2)} · k and n measured on this green.`;
+  } else {
+    const g = greenFactor(putts);
+    kUse = K_REF * g; nUse = N_REF;
+    info = `Test putts not reliable for n (spread ${spread.toFixed(0)} cm, n ${n.toFixed(2)}, R² ${r2.toFixed(2)}). ` +
+           `Using Eichenried n with green factor g = ${g.toFixed(3)}.`;
+  }
 
-  let note = `From ${putts.length} test putt${putts.length > 1 ? "s" : ""} (range ${Math.min(...all).toFixed(2)}–${Math.max(...all).toFixed(2)}).`;
-  if (S > 0) note += ` Stimpmeter says ${(S / S_REF).toFixed(3)}.`;
-  if (putts.length < 3) note += " Use at least 3 test putts for a reliable value.";
-  document.getElementById("gnote").textContent = note;
+  document.getElementById("formula").innerHTML =
+    `d = ${kUse.toFixed(4)} · x<sup>${nUse.toFixed(3)}</sup>`;
+  document.getElementById("info").textContent =
+    info + ` A 30 cm backstroke rolls ${roll30(kUse, nUse).toFixed(2)} m here (Eichenried ${roll30(K_REF, N_REF).toFixed(2)} m).`;
 
-  const hasS = S > 0;
-  document.getElementById("stimpHead").style.display = hasS ? "" : "none";
   let rows = "";
   for (let d = 2; d <= 15; d++) {
-    rows += `<tr><td>${d} m</td><td class="main">${backstrokeG(d, g, k, n).toFixed(1)} cm</td>` +
-            (hasS ? `<td>${backstroke(d, S, k, n).toFixed(1)} cm</td>` : "") + `</tr>`;
+    rows += `<tr><td>${d} m</td><td>${backstroke(d, kUse, nUse).toFixed(1)} cm</td></tr>`;
   }
   document.getElementById("table").innerHTML = rows;
   document.getElementById("result").style.display = "block";
   document.getElementById("result").scrollIntoView({ behavior: "smooth" });
-  save();
 }
 
-document.getElementById("add").onclick = () => { if (puttsBox.children.length < 10) addRow(); };
-document.getElementById("remove").onclick = () => { if (puttsBox.children.length > 1) puttsBox.lastChild.remove(); save(); };
-document.getElementById("clear").onclick = () => {
-  puttsBox.innerHTML = ""; for (let i = 0; i < 5; i++) addRow();
-  document.getElementById("stimp").value = "";
-  document.getElementById("result").style.display = "none"; save();
-};
 document.getElementById("calc").onclick = calculate;
+document.getElementById("clear").onclick = () => {
+  build([]); save();
+  document.getElementById("result").style.display = "none";
+  document.getElementById("error").textContent = "";
+};
 
-load();
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("puttcalc2")) || []; } catch (e) {}
+build(saved);
 </script>
 </body>
 </html>
