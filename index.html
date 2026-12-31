@@ -1,183 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PuttCalc</title>
-<style>
-  :root { --bg: #000; --card: #111; --line: #2a2a2a; --ink: #f2f2f2; --muted: #9a9a9a;
-          --orange: #ff7a00; --orange-dark: #cc6200; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
-  h1 { margin: 0; font-size: 2rem; letter-spacing: -0.5px; }
-  h1 span { color: var(--orange); }
-  .sub { color: var(--muted); margin: 4px 0 24px; }
-  h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 24px 0 8px; }
-  .hint { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
-  .row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .row .lab { color: var(--muted); font-size: .85rem; }
-  .head { font-size: .8rem; color: var(--muted); }
-  input { width: 100%; font-size: 1.1rem; padding: 11px; border-radius: 8px;
-          border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-  input:focus { outline: none; border-color: var(--orange); }
-  button { width: 100%; font-size: 1.1rem; font-weight: 700; padding: 14px; border: 0; border-radius: 8px;
-           background: var(--orange); color: #000; cursor: pointer; margin-top: 8px; }
-  button:active { background: var(--orange-dark); }
-  button.secondary { background: transparent; color: var(--orange); border: 1px solid var(--orange); font-weight: 600; }
-  .error { color: var(--orange); min-height: 1.2em; margin: 8px 0 0; }
-  #result { display: none; }
-  .model { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
-  .model .big { font-size: 1.4rem; font-weight: 700; }
-  .model .big b { color: var(--orange); }
-  .model p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
-  td { padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 1.1rem; }
-  td:last-child { text-align: right; font-weight: 700; color: var(--orange); }
-  details { margin-top: 28px; color: var(--muted); font-size: .9rem; }
-  details summary { cursor: pointer; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PuttCalc</title>
 </head>
 <body>
-<main>
-  <h1>Putt<span>Calc</span></h1>
-  <p class="sub">The right backstroke on any green, from 6 test putts.</p>
+  <h1>PuttCalc</h1>
+  <p>6 test putts: 2 short, 2 medium, 2 long.<br>
+     Left: Blast backstroke (cm). Right: roll (m).</p>
 
-  <h2>Test putts</h2>
-  <p class="hint">3 short (about 20–25 cm backstroke) and 3 long (about 60 cm). Enter the Blast backstroke and how far the ball rolled. Redo any putt that went wrong.</p>
-  <div class="row head"><span></span><span>Backstroke (cm)</span><span>Roll (m)</span></div>
-  <div id="putts"></div>
+  <p>1 <input class="x" type="number" inputmode="decimal" placeholder="cm" style="width:5em"> <input class="d" type="number" inputmode="decimal" placeholder="m" style="width:5em"></p>
+  <p>2 <input class="x" type="number" inputmode="decimal" placeholder="cm" style="width:5em"> <input class="d" type="number" inputmode="decimal" placeholder="m" style="width:5em"></p>
+  <p>3 <input class="x" type="number" inputmode="decimal" placeholder="cm" style="width:5em"> <input class="d" type="number" inputmode="decimal" placeholder="m" style="width:5em"></p>
+  <p>4 <input class="x" type="number" inputmode="decimal" placeholder="cm" style="width:5em"> <input class="d" type="number" inputmode="decimal" placeholder="m" style="width:5em"></p>
+  <p>5 <input class="x" type="number" inputmode="decimal" placeholder="cm" style="width:5em"> <input class="d" type="number" inputmode="decimal" placeholder="m" style="width:5em"></p>
+  <p>6 <input class="x" type="number" inputmode="decimal" placeholder="cm" style="width:5em"> <input class="d" type="number" inputmode="decimal" placeholder="m" style="width:5em"></p>
 
-  <button id="calc">Calculate</button>
-  <button class="secondary" id="clear">Clear</button>
-  <p class="error" id="error"></p>
+  <button onclick="calculate()">Calculate</button>
 
-  <div id="result">
-    <h2>This green</h2>
-    <div class="model">
-      <div class="big" id="formula"></div>
-      <p id="info"></p>
-    </div>
-    <h2>Backstroke table</h2>
-    <table id="table"></table>
-  </div>
-
-  <details>
-    <summary>How it works</summary>
-    <p>PuttCalc fits a power law d = k · xⁿ through the 6 test putts (straight line through ln x and ln d).
-       If the test putts are not spread out enough (less than 15 cm apart), n is unrealistic (outside 0.8–1.8)
-       or R² is below 0.8, it falls back to my Eichenried model (k = 0.1036, n = 1.0664) and only adjusts the green factor.</p>
-  </details>
-</main>
-
+  <p id="result"></p>
+  <table id="table"></table>
 <script>
-// ===== The model (translated from my Python program, version 2) =====
-const K_REF = 0.1036, N_REF = 1.0664;   // Eichenried 06.10., Stimp 10
+   function mean(list) {
+      let sum = 0;
+      for (const v of list) sum += v;
+      return sum / list.length;
+    }
 
-// straight line through ln x and ln d -> k, n, R²
-function fitFromTest(putts) {
-  const lx = putts.map(p => Math.log(p[0])), ld = putts.map(p => Math.log(p[1]));
-  const m = lx.length;
-  const mx = lx.reduce((a, b) => a + b) / m, my = ld.reduce((a, b) => a + b) / m;
-  let sxy = 0, sxx = 0, syy = 0;
-  for (let i = 0; i < m; i++) {
-    sxy += (lx[i] - mx) * (ld[i] - my);
-    sxx += (lx[i] - mx) ** 2;
-    syy += (ld[i] - my) ** 2;
-  }
-  const n = sxy / sxx;
-  const k = Math.exp(my - n * mx);
-  const r2 = (sxy * sxy) / (sxx * syy);
-  return { k, n, r2 };
-}
+    function fit(x, d) {
+      const a = x.map(Math.log);
+      const b = d.map(Math.log);
 
-// version 1: green factor with fixed n (median)
-function greenFactor(putts) {
-  const gs = putts.map(([x, d]) => d / (K_REF * Math.pow(x, N_REF))).sort((a, b) => a - b);
-  const mid = Math.floor(gs.length / 2);
-  return gs.length % 2 ? gs[mid] : (gs[mid - 1] + gs[mid]) / 2;
-}
+      const meanA = mean(a);
+      const meanB = mean(b);
 
-function backstroke(d, k, n) { return Math.pow(d / k, 1 / n); }
-function roll30(k, n) { return k * Math.pow(30, n); }
+      const devA = a.map(v => v - meanA);
+      const devB = b.map(v => v - meanB);
 
-// ===== The page =====
-const box = document.getElementById("putts");
-const labels = ["short", "short", "short", "long", "long", "long"];
+      let top = 0, bottom = 0, devB2 = 0;
+      for (let i = 0; i < a.length; i++) {
+        top    += devA[i] * devB[i];
+        bottom += devA[i] ** 2;
+        devB2  += devB[i] ** 2;
+      }
+      const n = top / bottom;
 
-function build(values) {
-  box.innerHTML = "";
-  for (let i = 0; i < 6; i++) {
-    const v = values[i] || ["", ""];
-    box.insertAdjacentHTML("beforeend",
-      `<div class="row"><span class="lab">${i + 1} · ${labels[i]}</span>
-       <input type="number" inputmode="decimal" step="0.1" placeholder="cm" value="${v[0]}">
-       <input type="number" inputmode="decimal" step="0.01" placeholder="m" value="${v[1]}"></div>`);
-  }
-}
+      const lnK = meanB - n * meanA;
+      const k = Math.exp(lnK);
 
-function read() {
-  return [...box.children].map(r => [...r.querySelectorAll("input")].map(i => parseFloat(i.value)));
-}
+      const r2 = (top * top) / (bottom * devB2);
 
-function save() {
-  try {
-    localStorage.setItem("puttcalc2",
-      JSON.stringify([...box.children].map(r => [...r.querySelectorAll("input")].map(i => i.value))));
-  } catch (e) {}
-}
+      return [k, n, r2];
+    }
 
-function calculate() {
-  const err = document.getElementById("error");
-  err.textContent = "";
-  const putts = read();
-  if (putts.some(([x, d]) => !(x > 0 && d > 0))) {
-    err.textContent = "Please enter all 6 test putts.";
-    return;
-  }
-  save();
+    function backstroke(dist, k, n) {
+      return (dist / k) ** (1 / n);
+    }
 
-  const { k, n, r2 } = fitFromTest(putts);
-  const xs = putts.map(p => p[0]);
-  const spread = Math.max(...xs) - Math.min(...xs);
-  const ok = spread >= 15 && n >= 0.8 && n <= 1.8 && r2 >= 0.8;
+    function calculate() {
 
-  let kUse, nUse, info;
-  if (ok) {
-    kUse = k; nUse = n;
-    info = `R² = ${r2.toFixed(2)} · k and n measured on this green.`;
-  } else {
-    const g = greenFactor(putts);
-    kUse = K_REF * g; nUse = N_REF;
-    info = `Test putts not reliable for n (spread ${spread.toFixed(0)} cm, n ${n.toFixed(2)}, R² ${r2.toFixed(2)}). ` +
-           `Using Eichenried n with green factor g = ${g.toFixed(3)}.`;
-  }
+      const x = [...document.querySelectorAll(".x")].map(box => parseFloat(box.value));
+      const d = [...document.querySelectorAll(".d")].map(box => parseFloat(box.value));
 
-  document.getElementById("formula").innerHTML =
-    `d = ${kUse.toFixed(4)} · x<sup>${nUse.toFixed(3)}</sup>`;
-  document.getElementById("info").textContent =
-    info + ` A 30 cm backstroke rolls ${roll30(kUse, nUse).toFixed(2)} m here (Eichenried ${roll30(K_REF, N_REF).toFixed(2)} m).`;
+      const [k, n, r2] = fit(x, d);
 
-  let rows = "";
-  for (let d = 2; d <= 15; d++) {
-    rows += `<tr><td>${d} m</td><td>${backstroke(d, kUse, nUse).toFixed(1)} cm</td></tr>`;
-  }
-  document.getElementById("table").innerHTML = rows;
-  document.getElementById("result").style.display = "block";
-  document.getElementById("result").scrollIntoView({ behavior: "smooth" });
-}
 
-document.getElementById("calc").onclick = calculate;
-document.getElementById("clear").onclick = () => {
-  build([]); save();
-  document.getElementById("result").style.display = "none";
-  document.getElementById("error").textContent = "";
-};
+      const spreadOk = Math.max(...x) - Math.min(...x) >= 15;
+      const nOk = n >= 0.8 && n <= 1.8;
+      const r2Ok = r2 >= 0.8;
 
-let saved = [];
-try { saved = JSON.parse(localStorage.getItem("puttcalc2")) || []; } catch (e) {}
-build(saved);
+      const result = document.getElementById("result");
+      const table = document.getElementById("table");
+
+      if (spreadOk && nOk && r2Ok) {
+        result.textContent = `This green: d = ${k.toFixed(4)} * x^${n.toFixed(3)}   R² = ${r2.toFixed(2)}`;
+        let rows = "";
+        for (let dist = 2; dist <= 12; dist++) {
+          rows += `<tr><td>${dist} m</td><td>${backstroke(dist, k, n).toFixed(1)} cm</td></tr>`;
+        }
+        table.innerHTML = rows;
+      } else {
+        result.textContent = "Please repeat the test putts.";
+        table.innerHTML = "";
+      }
+    }
 </script>
 </body>
 </html>
